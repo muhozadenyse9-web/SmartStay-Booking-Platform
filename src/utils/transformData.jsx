@@ -1,8 +1,9 @@
 export const transformListings = (data) => {
-  return data?.data?.map((item) => ({
+  if (!data?.data) return [];
+
+  return data.data.map((item) => ({
     id: item.id,
-    name: item.name,
-    price: item.price?.value,
-    image: item.images?.[0]
+    name: item.name || item.title || "No Name",
+    price: item.price?.value || item.price || 0
   }));
 };

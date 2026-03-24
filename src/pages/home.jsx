@@ -1,26 +1,21 @@
-import { useQuery } from "@tanstack/react-query";
-import api from "../services/api";
+import { useListings } from "../hooks/useListings";
+import ListingCard from "../components/ListingCard";
+import { transformListings } from "../utils/transformData";
 
 const Home = () => {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["listings"],
-    queryFn: async () => {
-      const res = await api.get("/searchPropertyByPlaceId", {
-        params: {
-          placeId: "ChIJN1t_tDeuEmsRUsoyG83frY4"
-        }
-      });
-      return res.data;
-    }
-  });
+  const { data, isLoading, error } = useListings();
 
   if (isLoading) return <p>Loading...</p>;
-  if (error) return <p>Error fetching data</p>;
+  if (error) return <p>Error loading listings</p>;
+
+  const listings = transformListings(data);
 
   return (
     <div>
-      <h2>RAW API DATA</h2>
-      <pre>{JSON.stringify(data, null, 2)}</pre>
+      <h2>Listings</h2>
+      {listings.map((item) => (
+        <ListingCard key={item.id} listing={item} />
+      ))}
     </div>
   );
 };
